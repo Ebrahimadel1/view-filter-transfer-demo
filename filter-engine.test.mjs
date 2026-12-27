@@ -1,0 +1,15 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { translateFilter } from './filter-engine.mjs';
+const mapping = {status:'demo-status', guests:'demo-guests'};
+const source = {match:'all', conditions:[{field:'status',operator:'is',value:'Confirmed'},{field:'guests',operator:'greaterThan',value:2}]};
+const condition = (field,operator,value) => ({match:'all',conditions:[{field,operator,value}]});
+test('AND and operator mapping',()=>assert.deepEqual(translateFilter(source,mapping),{logic:'AND',filters:[{field:'demo-status',operator:'equal',value:'Confirmed'},{field:'demo-guests',operator:'greater_than',value:2}]}));
+test('OR mapping',()=>assert.equal(translateFilter({...source,match:'any'},mapping).logic,'OR'));
+test('empty condition omits value',()=>assert.deepEqual(translateFilter(condition('status','isEmpty',null),mapping).filters[0],{field:'demo-status',operator:'is_empty'}));
+test('unknown source field rejected',()=>assert.throws(()=>translateFilter(condition('unknown','is',1),mapping)));
+test('prototype key rejected',()=>assert.throws(()=>translateFilter(condition('__proto__','is',1),mapping)));
+test('unsupported operator rejected',()=>assert.throws(()=>translateFilter(condition('status','__proto__',1),mapping)));
+test('numeric type validation',()=>assert.throws(()=>translateFilter(condition('guests','greaterThan','2'),mapping)));
+test('reject empty condition list',()=>assert.throws(()=>translateFilter({match:'all',conditions:[]},mapping)));
+test('reject oversized condition list',()=>assert.throws(()=>translateFilter({match:'all',conditions:Array(51).fill(source.conditions[0])},mapping)));
