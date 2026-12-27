@@ -1,0 +1,16 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+# Runtime and development artifacts
+node_modules/
+*.log
+private-data/
+exports/
+test-results/
+coverage/
+.DS_Store
